@@ -73,7 +73,7 @@ File names match their primary export: `make_greeting.ts` exports `make_greeting
 
 Every package has a single `src/index.ts` that re-exports its public API. Internal modules live beside it; nothing outside the package reaches past `index.ts`.
 
-```
+```text
 packages/foo/
   src/
     index.ts        ← public API re-exports

@@ -23,11 +23,13 @@ There are three linters operating at different levels:
 3. **agnix** — validates agent configuration (CLAUDE.md, SKILL.md, MCP configs)
 
 A rule belongs here when:
+
 - It reflects a decision this repo has made that most projects haven't
 - You can express it structurally (AST shape), not just by text matching
 - Repeating the confusion in a CLAUDE.md instruction would be a waste of tokens
 
 A rule does NOT belong here when:
+
 - oxlint already covers it
 - It needs type information (use `tsc` or a real TS-aware tool)
 - It's a one-off — two occurrences don't justify a rule; patterns do

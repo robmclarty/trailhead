@@ -18,6 +18,9 @@
     "lint:agnix": "agnix .",
     "lint:knip": "knip",
     "lint:fallow": "fallow audit --changed-since main",
+    "lint:md": "markdownlint-cli2 \"**/*.md\"",
+    "lint:md:fix": "markdownlint-cli2 --fix \"**/*.md\"",
+    "lint:claude": "cclint --fail-on error",
     "test": "vitest run",
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
@@ -27,11 +30,13 @@
   },
   "devDependencies": {
     "@ast-grep/cli": "0.42.1",
+    "@carlrannaberg/cclint": "0.2.10",
     "@types/node": "22.19.17",
     "@vitest/coverage-v8": "4.1.4",
     "agnix": "0.17.0",
     "fallow": "2.40.3",
     "knip": "6.4.1",
+    "markdownlint-cli2": "0.22.0",
     "oxlint": "1.60.0",
     "typescript": "6.0.3",
     "vitest": "4.1.4"

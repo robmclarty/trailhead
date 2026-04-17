@@ -9,6 +9,7 @@ Clone it, rename it, start building. The repo is an *empty container primed to g
 ## The philosophy
 
 LLMs work best when:
+
 1. The structure is **predictable**, so the model can locate code without reading everything
 2. The feedback loop is **fast and deterministic**, so mistakes surface in seconds not minutes
 3. Friction points are **recorded and codified**, so the same confusion doesn't happen twice
@@ -52,7 +53,7 @@ Single entry point: `pnpm check`. Everything runs in parallel where safe.
 
 ## Layout
 
-```
+```text
 apps/          deployable programs
 packages/      libraries (can be published)
 packages/config/  shared tsconfig, vitest, oxlint, knip presets
@@ -76,6 +77,7 @@ Claude is instructed to use these rather than silently work around confusion. Ov
 ## Why TypeScript
 
 See `docs/research-and-design.md` for the full writeup, but briefly:
+
 - Abundant, high-quality training data
 - Type system is the tightest feedback loop available to an LLM
 - One language covers scripts, servers, CLIs, and web frontends

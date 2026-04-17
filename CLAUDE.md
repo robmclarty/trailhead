@@ -12,9 +12,10 @@ An empty container primed to grow. Everything below is deliberate. If something 
 pnpm check
 ```
 
-Runs, in parallel where safe: `tsc --noEmit`, `oxlint`, `ast-grep scan`, `knip`, `fallow audit`, `agnix`, and `vitest run`. Exits non-zero on any failure. Target wall time under 10 seconds on a small repo.
+Runs, in parallel where safe: `tsc --noEmit`, `oxlint`, `ast-grep scan`, `markdownlint-cli2`, `knip`, `fallow audit`, `agnix`, and `vitest run`. Exits non-zero on any failure. Target wall time under 10 seconds on a small repo.
 
 Variants:
+
 - `pnpm check:fast` — typecheck + oxlint + ast-grep + vitest related-to-changed. Use during tight inner loops.
 - `pnpm check:full` — adds `knip --strict` and `fallow` full scan. Use before committing.
 - `pnpm coverage` — vitest with v8 coverage, writes `coverage/` per package.
@@ -23,7 +24,7 @@ The check tool lives in `tools/check/`. If a run is slow or noisy, open that fil
 
 ## Layout
 
-```
+```text
 apps/          deployable programs   (CLI tools, servers, scripts as-a-service)
 packages/      publishable libraries  (pure-ish code meant to be imported)
 packages/config/  shared tsconfig, vitest, oxlint, knip presets
@@ -71,7 +72,7 @@ Don't hand-copy from existing packages. The scaffolder keeps the structure unifo
 
 - Don't add dependencies without checking `pnpm why <pkg>` first — it's often already available workspace-wide.
 - Don't write instructions here about code style. That's what the linter is for. This file is for things only context can teach (where stuff lives, what the workflow is, what decisions have already been made).
-- Don't add another test runner, bundler, or linter. The stack is fixed: vitest, oxlint, ast-grep, knip, fallow, agnix, tsc. Extend via config, not alternatives.
+- Don't add another test runner, bundler, or linter. The stack is fixed: vitest, oxlint, ast-grep, markdownlint-cli2, knip, fallow, agnix, tsc (plus cclint for `.claude/` files via `pnpm lint:claude`). Extend via config, not alternatives.
 - Don't skip `pnpm check` before committing. The check command is the feedback loop; bypassing it breaks the contract.
 
 ## Pointers
@@ -81,3 +82,5 @@ Don't hand-copy from existing packages. The scaffolder keeps the structure unifo
 - `docs/decisions/` — ADRs (append-only, numbered)
 - `docs/lessons.md` — friction log (append-only)
 - `tools/check/README.md` — how the check pipeline works and how to extend it
+- `.markdownlint-cli2.jsonc` — shared Markdown lint config (part of `pnpm check`)
+- `pnpm lint:claude` — validates `CLAUDE.md` and `.claude/` project files (not in `pnpm check`; run on demand)

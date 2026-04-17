@@ -4,7 +4,7 @@ This document explains why the repo is shaped the way it is. If you're an LLM re
 
 ## The four-folder model
 
-```
+```text
 apps/       deployable programs
 packages/   libraries
 tools/      dev-time utilities (check runner, scaffolders)
@@ -41,6 +41,7 @@ A single repo with pnpm workspaces, not a repo per package. Reasons:
 Each package has its own `tsconfig.json` that extends `@repo/config/tsconfig/lib.json` (or `node.json`). The root `tsconfig.json` has no files — just a `references` array.
 
 Why:
+
 - `tsc --build` is incremental. Changing one package doesn't rebuild the world.
 - Type boundaries match workspace boundaries. A package can't accidentally import internal types from a sibling.
 - The check pipeline can typecheck the whole repo in parallel across references, not sequentially.

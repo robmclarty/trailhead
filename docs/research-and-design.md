@@ -172,7 +172,7 @@ The root CLAUDE.md does a lot of "for X, see `docs/Y.md`." This is deliberate �
 
 The repo has three escalating mechanisms for absorbing friction:
 
-```
+```text
 lesson  →  rule     →  decision
 cheap      moderate    expensive
 always     when        when

@@ -65,6 +65,13 @@ const TASKS: readonly check_task[] = [
     quiet_on_success: true,
   },
   {
+    name: 'markdownlint',
+    cmd: 'pnpm',
+    args: ['-s', 'exec', 'markdownlint-cli2', '**/*.md'],
+    required_in: ['fast', 'full'],
+    quiet_on_success: true,
+  },
+  {
     name: 'vitest',
     cmd: 'pnpm',
     args: ['-s', 'exec', 'vitest', 'run', '--changed', 'HEAD~1', '--reporter', 'dot'],
