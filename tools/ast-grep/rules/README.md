@@ -38,12 +38,12 @@ A rule does NOT belong here when:
 
 Use the `propose-ast-grep-rule` Claude skill, or manually:
 
-1. Create `ast-grep/rules/<kebab-case-id>.yml`
+1. Create `tools/ast-grep/rules/<kebab-case-id>.yml`
 2. The `id` field must match the filename (minus `.yml`)
 3. Write the rule against the [ast-grep YAML spec](https://ast-grep.github.io/guide/rule-config.html)
 4. Always include a `note:` block explaining the rationale — LLMs read notes to decide whether to propose a fix or a suppression
 5. Run `pnpm exec ast-grep scan --rule-id <your-id>` to preview what it catches
-6. Add at least one positive and one negative test case under `ast-grep/tests/` (see the tree-sitter docs)
+6. Add at least one positive and one negative test case under `tools/ast-grep/tests/` (see the tree-sitter docs)
 7. If the rule introduces a breaking expectation for existing code, fix the existing code in the same commit
 
 ## Testing rules
@@ -51,7 +51,7 @@ Use the `propose-ast-grep-rule` Claude skill, or manually:
 ```bash
 pnpm exec ast-grep scan                     # all rules, full repo
 pnpm exec ast-grep scan --rule-id <id>       # one rule
-pnpm exec ast-grep test                      # run snapshots under ast-grep/tests/
+pnpm exec ast-grep test                      # run snapshots under tools/ast-grep/tests/
 ```
 
 ## When a rule fires on code you think is correct

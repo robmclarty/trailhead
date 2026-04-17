@@ -78,7 +78,7 @@ No duplication between layers. If oxlint has a rule, we use that, not an ast-gre
 
 ## Conventions live in linters, not in CLAUDE.md
 
-Every style rule this repo enforces is in `ast-grep/rules/` or `.oxlintrc.json`. The CLAUDE.md is intentionally free of "use snake_case" style instructions — those belong to deterministic tools that run faster than asking the model to remember.
+Every style rule this repo enforces is in `tools/ast-grep/rules/` or `.oxlintrc.json`. The CLAUDE.md is intentionally free of "use snake_case" style instructions — those belong to deterministic tools that run faster than asking the model to remember.
 
 Research from humanlayer.dev (Nov 2025) showed that LLM instruction-following degrades roughly linearly with instruction count past ~150 instructions for frontier thinking models, and exponentially for smaller models. Every sentence in CLAUDE.md that a linter could handle is a sentence the LLM doesn't have budget for on something only context can teach.
 
@@ -87,7 +87,7 @@ Research from humanlayer.dev (Nov 2025) showed that LLM instruction-following de
 Three escalating levels:
 
 1. **Lesson** (`docs/lessons.md`) — cheap, always appropriate, records what confused you
-2. **Rule** (`ast-grep/rules/<id>.yml`) — when a pattern will repeat and is structurally detectable
+2. **Rule** (`tools/ast-grep/rules/<id>.yml`) — when a pattern will repeat and is structurally detectable
 3. **Decision** (`docs/decisions/<n>-<slug>.md`) — when the layout itself was wrong
 
 Each level requires more justification than the last. Lessons cost seconds; rules cost minutes and commit to a long-term constraint; decisions require human review.

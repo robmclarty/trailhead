@@ -56,9 +56,8 @@ Single entry point: `pnpm check`. Everything runs in parallel where safe.
 ```text
 apps/          deployable programs
 packages/      libraries (can be published)
-packages/config/  shared tsconfig, vitest, oxlint, knip presets
-tools/         dev-time scripts (check runner, scaffolders)
-ast-grep/      project lint rules (YAML)
+packages/config/  shared tsconfig, vitest presets
+tools/         dev-time scripts (check runner, scaffolders, ast-grep rules)
 docs/          architecture, conventions, decisions, lessons
 .claude/       Claude Code skills
 templates/     scaffolds for new packages/apps
@@ -69,7 +68,7 @@ templates/     scaffolds for new packages/apps
 When Claude hits friction while working in this repo, three mechanisms let the repo absorb the lesson:
 
 1. **`docs/lessons.md`** — append-only friction log
-2. **`ast-grep/rules/`** — YAML rules that grow into a project-specific lint suite
+2. **`tools/ast-grep/rules/`** — YAML rules that grow into a project-specific lint suite
 3. **`docs/decisions/`** — ADRs for structural changes
 
 Claude is instructed to use these rather than silently work around confusion. Over time the repo becomes sharper for your style.

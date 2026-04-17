@@ -7,8 +7,6 @@
     "./tsconfig/base.json": "./tsconfig/base.json",
     "./tsconfig/node.json": "./tsconfig/node.json",
     "./tsconfig/lib.json": "./tsconfig/lib.json",
-    "./vitest/base": "./vitest/base.ts",
-    "./oxlint": "./oxlint/oxlintrc.json",
-    "./knip": "./knip/base.json"
+    "./vitest/base": "./vitest/base.ts"
   }
 }

@@ -27,9 +27,9 @@ The check tool lives in `tools/check/`. If a run is slow or noisy, open that fil
 ```text
 apps/          deployable programs   (CLI tools, servers, scripts as-a-service)
 packages/      publishable libraries  (pure-ish code meant to be imported)
-packages/config/  shared tsconfig, vitest, oxlint, knip presets
-tools/         dev-time only          (check runner, scaffolders)
-ast-grep/rules project-specific lints (grows over time; see below)
+packages/config/  shared tsconfig, vitest presets
+tools/         dev-time only          (check runner, scaffolders, ast-grep rules)
+tools/ast-grep/rules  project-specific lints (grows over time; see below)
 docs/          architecture, conventions, decisions, lessons
 .claude/skills Claude Code skills     (add-package, propose-ast-grep-rule, post-friction-lesson)
 templates/     scaffolds for new packages/apps
@@ -46,7 +46,7 @@ Internal cross-references use `workspace:*`. Packages resolve each other via exp
 - Tests colocated: `foo.ts` pairs with `foo.test.ts`.
 - Validate external input with Zod at the boundary. Types inside the boundary are inferred from schemas, not declared separately.
 
-Full list and rationale in `docs/conventions.md`. The ast-grep rules in `ast-grep/rules/` are the source of truth.
+Full list and rationale in `docs/conventions.md`. The ast-grep rules in `tools/ast-grep/rules/` are the source of truth.
 
 ## When you hit friction
 
@@ -55,7 +55,7 @@ If the structure surprises you, if a rule seems wrong, or if you made the same m
 Three adaptation mechanisms, in order of cost:
 
 1. **Lesson** — append to `docs/lessons.md` with date, what confused you, what worked. Cheap. Always do this.
-2. **Rule** — if the confusion was a code-pattern issue, use `propose-ast-grep-rule` to add a new YAML rule under `ast-grep/rules/`. Medium. Do this when the same lesson would repeat.
+2. **Rule** — if the confusion was a code-pattern issue, use `propose-ast-grep-rule` to add a new YAML rule under `tools/ast-grep/rules/`. Medium. Do this when the same lesson would repeat.
 3. **Structure** — if the layout itself was wrong, propose a change to `docs/architecture.md` and the affected paths in one commit. Expensive. Get human review.
 
 Do not silently edit `CLAUDE.md` to patch over confusion. Fix the thing, then update the doc if the fix changes behavior.

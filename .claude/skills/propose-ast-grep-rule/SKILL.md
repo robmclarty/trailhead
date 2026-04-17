@@ -6,7 +6,7 @@ allowed-tools: Read Edit Write Grep Glob Bash(pnpm exec oxlint*) Bash(pnpm exec 
 
 # propose-ast-grep-rule
 
-Adds a new structural lint rule to `ast-grep/rules/`. This is the repo's primary adaptive mechanism — when a pattern causes confusion twice, it becomes a rule.
+Adds a new structural lint rule to `tools/ast-grep/rules/`. This is the repo's primary adaptive mechanism — when a pattern causes confusion twice, it becomes a rule.
 
 ## When to use this skill
 
@@ -39,9 +39,9 @@ If you hit the threshold from a single dramatic incident (the one time it caused
    ```bash
    pnpm exec oxlint --rules  # list what oxlint enforces
    ```
-   Use the Grep tool (or `rg "kind:" ast-grep/rules/`) to see what's already there. If coverage exists and is wrong, *fix the existing rule*. Don't stack new rules on top.
+   Use the Grep tool (or `rg "kind:" tools/ast-grep/rules/`) to see what's already there. If coverage exists and is wrong, *fix the existing rule*. Don't stack new rules on top.
 
-3. **Draft the rule.** Create `ast-grep/rules/<kebab-id>.yml`. Required fields:
+3. **Draft the rule.** Create `tools/ast-grep/rules/<kebab-id>.yml`. Required fields:
    ```yaml
    id: <kebab-id>                  # must match filename
    language: TypeScript
