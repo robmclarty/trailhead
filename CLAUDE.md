@@ -1,0 +1,83 @@
+# CLAUDE.md
+
+You are working in a **trailhead** repo: a pnpm workspace scaffold for TypeScript/Node projects built primarily by LLMs.
+
+## What this repo is
+
+An empty container primed to grow. Everything below is deliberate. If something here stops being true, update this file or `docs/architecture.md` in the same commit.
+
+## The one command you need
+
+```bash
+pnpm check
+```
+
+Runs, in parallel where safe: `tsc --noEmit`, `oxlint`, `ast-grep scan`, `knip`, `fallow audit`, `agnix`, and `vitest run`. Exits non-zero on any failure. Target wall time under 10 seconds on a small repo.
+
+Variants:
+- `pnpm check:fast` — typecheck + oxlint + ast-grep + vitest related-to-changed. Use during tight inner loops.
+- `pnpm check:full` — adds `knip --strict` and `fallow` full scan. Use before committing.
+- `pnpm coverage` — vitest with v8 coverage, writes `coverage/` per package.
+
+The check tool lives in `tools/check/`. If a run is slow or noisy, open that file; don't route around it.
+
+## Layout
+
+```
+apps/          deployable programs   (CLI tools, servers, scripts as-a-service)
+packages/      publishable libraries  (pure-ish code meant to be imported)
+packages/config/  shared tsconfig, vitest, oxlint, knip presets
+tools/         dev-time only          (check runner, scaffolders)
+ast-grep/rules project-specific lints (grows over time; see below)
+docs/          architecture, conventions, decisions, lessons
+.claude/skills Claude Code skills     (add-package, propose-ast-grep-rule, post-friction-lesson)
+templates/     scaffolds for new packages/apps
+```
+
+Internal cross-references use `workspace:*`. Packages resolve each other via exports, not relative paths across workspace boundaries.
+
+## Conventions (the linter enforces these; this section is a pointer, not a rulebook)
+
+- TypeScript strict, ESM only. No CommonJS.
+- Functional and procedural. **No `class`, no `this`, no `extends`**. If you need grouping, use a module.
+- `snake_case` for variables and functions. `PascalCase` for types and type-like exports. `SCREAMING_SNAKE_CASE` for module-level constants.
+- One public entry per package: `src/index.ts`. Don't reach into siblings' internals.
+- Tests colocated: `foo.ts` pairs with `foo.test.ts`.
+- Validate external input with Zod at the boundary. Types inside the boundary are inferred from schemas, not declared separately.
+
+Full list and rationale in `docs/conventions.md`. The ast-grep rules in `ast-grep/rules/` are the source of truth.
+
+## When you hit friction
+
+If the structure surprises you, if a rule seems wrong, or if you made the same mistake twice, **stop and use the `post-friction-lesson` skill**. The repo learns from friction; drifting around it silently defeats the whole point.
+
+Three adaptation mechanisms, in order of cost:
+
+1. **Lesson** — append to `docs/lessons.md` with date, what confused you, what worked. Cheap. Always do this.
+2. **Rule** — if the confusion was a code-pattern issue, use `propose-ast-grep-rule` to add a new YAML rule under `ast-grep/rules/`. Medium. Do this when the same lesson would repeat.
+3. **Structure** — if the layout itself was wrong, propose a change to `docs/architecture.md` and the affected paths in one commit. Expensive. Get human review.
+
+Do not silently edit `CLAUDE.md` to patch over confusion. Fix the thing, then update the doc if the fix changes behavior.
+
+## Adding things
+
+- New package: `pnpm scaffold:package <name>` (see `.claude/skills/add-package/SKILL.md`).
+- New app: `pnpm scaffold:app <name>`.
+- New ast-grep rule: use `.claude/skills/propose-ast-grep-rule/SKILL.md`.
+
+Don't hand-copy from existing packages. The scaffolder keeps the structure uniform; uniformity is what makes this repo cheap for you to navigate.
+
+## What not to do
+
+- Don't add dependencies without checking `pnpm why <pkg>` first — it's often already available workspace-wide.
+- Don't write instructions here about code style. That's what the linter is for. This file is for things only context can teach (where stuff lives, what the workflow is, what decisions have already been made).
+- Don't add another test runner, bundler, or linter. The stack is fixed: vitest, oxlint, ast-grep, knip, fallow, agnix, tsc. Extend via config, not alternatives.
+- Don't skip `pnpm check` before committing. The check command is the feedback loop; bypassing it breaks the contract.
+
+## Pointers
+
+- `docs/architecture.md` — why things are where they are
+- `docs/conventions.md` — full convention list with examples
+- `docs/decisions/` — ADRs (append-only, numbered)
+- `docs/lessons.md` — friction log (append-only)
+- `tools/check/README.md` — how the check pipeline works and how to extend it

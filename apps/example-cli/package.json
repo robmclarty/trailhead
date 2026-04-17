@@ -1,0 +1,23 @@
+{
+  "name": "@app/example-cli",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "example-cli": "./dist/main.js"
+  },
+  "scripts": {
+    "build": "tsc --build",
+    "start": "node --experimental-strip-types src/main.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@app/example-lib": "workspace:*"
+  },
+  "devDependencies": {
+    "@repo/config": "workspace:*",
+    "@types/node": "^22.19.17",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.4"
+  }
+}
