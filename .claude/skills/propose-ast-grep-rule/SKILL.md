@@ -1,7 +1,7 @@
 ---
 name: propose-ast-grep-rule
 description: Propose and add a new ast-grep rule to the project. Use when you notice a pattern-level mistake in the codebase that would repeat, or when a convention from docs/conventions.md isn't yet enforced by a linter. This is how the repo's lint suite grows.
-allowed-tools: Read Edit Write Grep Glob Bash(pnpm exec oxlint*) Bash(pnpm exec ast-grep*) Bash(pnpm check*)
+allowed-tools: Read, Edit, Write, Grep, Glob, Bash(pnpm exec oxlint*), Bash(pnpm exec ast-grep*), Bash(pnpm check*)
 ---
 
 # propose-ast-grep-rule

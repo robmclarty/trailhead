@@ -1,7 +1,7 @@
 ---
 name: add-package
 description: Add a new package to the workspace. Use this whenever you need a new library under packages/ or a new deployable under apps/. Handles naming, tsconfig references, scaffolding, and workspace wiring in one pass so the repo stays uniform.
-allowed-tools: Bash(pnpm scaffold:package *) Bash(pnpm scaffold:app *) Bash(pnpm install*) Bash(pnpm check*) Read Edit Write Glob
+allowed-tools: Bash(pnpm scaffold:package *), Bash(pnpm scaffold:app *), Bash(pnpm install*), Bash(pnpm check*), Read, Edit, Write, Glob
 ---
 
 # add-package

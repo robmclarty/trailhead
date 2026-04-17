@@ -1,9 +1,9 @@
 ---
 name: version
 description: Bump the root package.json version (major|minor|patch), summarize every change since the last release into a new CHANGELOG.md entry, and commit the result with a `vX.Y.Z` message. Use when cutting a release or tagging a new version of the repo.
-argument-hint: [major|minor|patch]
+argument-hint: "[major|minor|patch]"
 disable-model-invocation: true
-allowed-tools: Read Edit Write Bash(pnpm version*) Bash(git log*) Bash(git diff*) Bash(git describe*) Bash(git status*) Bash(git add *) Bash(git commit *) Bash(node -e *) Bash(cat *)
+allowed-tools: Read, Edit, Write, Bash(pnpm version*), Bash(git log*), Bash(git diff*), Bash(git describe*), Bash(git status*), Bash(git add *), Bash(git commit *), Bash(node -e *), Bash(cat *)
 ---
 
 # version
