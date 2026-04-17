@@ -1,6 +1,7 @@
 ---
 name: propose-ast-grep-rule
 description: Propose and add a new ast-grep rule to the project. Use when you notice a pattern-level mistake in the codebase that would repeat, or when a convention from docs/conventions.md isn't yet enforced by a linter. This is how the repo's lint suite grows.
+allowed-tools: Read Edit Write Grep Glob Bash(pnpm exec oxlint*) Bash(pnpm exec ast-grep*) Bash(pnpm check*)
 ---
 
 # propose-ast-grep-rule
@@ -37,9 +38,8 @@ If you hit the threshold from a single dramatic incident (the one time it caused
 2. **Check for existing coverage.**
    ```bash
    pnpm exec oxlint --rules  # list what oxlint enforces
-   grep -r "kind:" ast-grep/rules/  # see what's already there
    ```
-   If coverage exists and is wrong, *fix the existing rule*. Don't stack new rules on top.
+   Use the Grep tool (or `rg "kind:" ast-grep/rules/`) to see what's already there. If coverage exists and is wrong, *fix the existing rule*. Don't stack new rules on top.
 
 3. **Draft the rule.** Create `ast-grep/rules/<kebab-id>.yml`. Required fields:
    ```yaml

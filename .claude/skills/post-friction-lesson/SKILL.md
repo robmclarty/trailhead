@@ -1,6 +1,7 @@
 ---
 name: post-friction-lesson
 description: Record a friction point in docs/lessons.md when something about this repo's structure, tooling, or conventions surprised you or caused a mistake. Use after you recover from confusion, before starting the next task. This is the cheapest adaptation mechanism and always appropriate — even if no rule or structural change follows.
+allowed-tools: Read Edit Write Bash(git add *) Bash(git commit *) Bash(git status*) Bash(pnpm check*)
 ---
 
 # post-friction-lesson
