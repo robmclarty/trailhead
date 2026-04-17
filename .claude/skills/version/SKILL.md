@@ -18,8 +18,9 @@ Bump the root `package.json` version, write a CHANGELOG entry summarizing everyt
 
 - Current version: !`node -e "console.log(require('./package.json').version)"`
 - Last release tag: !`git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || echo '(none)'`
-- Commits since last tag: !`git log $(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null)..HEAD --pretty=format:'%h %s' 2>/dev/null || git log --pretty=format:'%h %s'`
 - Working tree status: !`git status --short`
+
+(Commits since last tag are fetched in step 4 — preflight blocks can't use `$(...)` substitution under Claude Code's permission system, so we look up the range there instead.)
 
 ## Steps
 
@@ -32,7 +33,11 @@ Bump the root `package.json` version, write a CHANGELOG entry summarizing everyt
    - `minor`: `X.Y.Z` → `X.(Y+1).0`
    - `patch`: `X.Y.Z` → `X.Y.(Z+1)`
 
-4. **Summarize the commits.** From the commit list in the preflight context, write a tight, grouped changelog section. Target format:
+4. **Fetch and summarize the commits.** Get the commit list for the range:
+   - If the preflight showed a last tag (not `(none)`), run `git log <tag>..HEAD --no-merges --pretty=format:'%h %s'`.
+   - If it was `(none)`, run `git log --no-merges --pretty=format:'%h %s'` for the full history.
+
+   Then write a tight, grouped changelog section. Target format:
 
    ```markdown
    ## vX.Y.Z — YYYY-MM-DD
