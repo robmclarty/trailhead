@@ -70,10 +70,12 @@ Details in `tools/check/README.md`.
 
 Plus the analyzers:
 
-| Concern                         | Tool     | When                                       |
-|---------------------------------|----------|--------------------------------------------|
-| Unused files/deps/exports       | knip     | `check:full` — slow but thorough            |
-| Dead code / duplication / cycles| fallow   | `check:full` — Rust-fast, zero-config       |
+| Concern                         | Tool      | When                                            |
+|---------------------------------|-----------|-------------------------------------------------|
+| Unused files/deps/exports       | knip      | `check:full` — slow but thorough                 |
+| Dead code / duplication / cycles| fallow    | `check:full` — Rust-fast, zero-config            |
+| Second-opinion typecheck        | tsgo      | every mode — non-blocking until TS 7 GA (ADR 0003) |
+| Type-aware lint                 | tsgolint  | `check:full` — 59/61 typescript-eslint rules     |
 
 No duplication between layers. If oxlint has a rule, we use that, not an ast-grep rule. If ast-grep can't express something, we use TypeScript types or a runtime check.
 

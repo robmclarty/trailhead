@@ -26,6 +26,10 @@ type check_task = {
   readonly args: readonly string[]
   readonly required_in: readonly check_mode[]
   readonly quiet_on_success: boolean
+  // When true, a non-zero exit or error-severity diagnostics are reported but
+  // do not fail the run. Used for experimental/preview analyzers we want to
+  // measure in parallel before they become blocking (see ADR 0003).
+  readonly non_blocking?: boolean
 }
 
 type check_result = {
@@ -35,6 +39,7 @@ type check_result = {
   readonly output: string
   readonly exit_code: number
   readonly diagnostics: readonly diagnostic[]
+  readonly non_blocking: boolean
 }
 
 const TASKS: readonly check_task[] = [
@@ -44,6 +49,17 @@ const TASKS: readonly check_task[] = [
     args: ['-s', 'exec', 'tsc', '--build'],
     required_in: ['fast', 'full'],
     quiet_on_success: true,
+  },
+  {
+    // Parallel, non-blocking. We want the timing signal (tsgo vs tsc) and an
+    // early warning when the two compilers disagree, without gating the check
+    // on a preview build. Flip to blocking when TS 7 reaches GA.
+    name: 'tsgo',
+    cmd: 'pnpm',
+    args: ['-s', 'exec', 'tsgo', '--noEmit'],
+    required_in: ['fast', 'full'],
+    quiet_on_success: true,
+    non_blocking: true,
   },
   {
     name: 'oxlint',
@@ -101,6 +117,16 @@ const TASKS: readonly check_task[] = [
     required_in: ['full'],
     quiet_on_success: true,
   },
+  {
+    // Type-aware lint via tsgo; preview-stable (oxlint-tsgolint 0.x). Runs in
+    // full only — it needs program info, which is slower than a grep-style
+    // linter. Gates on failure like tsc.
+    name: 'tsgolint',
+    cmd: 'pnpm',
+    args: ['-s', 'exec', 'tsgolint'],
+    required_in: ['full'],
+    quiet_on_success: true,
+  },
 ]
 
 const MAX_TASK_NAME_WIDTH = TASKS.reduce((w, t) => Math.max(w, t.name.length), 0)
@@ -134,6 +160,7 @@ const run_task = (task: check_task): Promise<check_result> =>
         output: trimmed,
         exit_code: code ?? -1,
         diagnostics,
+        non_blocking: task.non_blocking === true,
       })
     })
     child.on('error', (err) => {
@@ -144,6 +171,7 @@ const run_task = (task: check_task): Promise<check_result> =>
         output: `failed to spawn ${task.cmd}: ${err.message}`,
         exit_code: -1,
         diagnostics: [],
+        non_blocking: task.non_blocking === true,
       })
     })
   })
@@ -156,13 +184,20 @@ const format_duration = (ms: number): string => {
 const pad_right = (s: string, width: number): string =>
   s.length >= width ? s : s + ' '.repeat(width - s.length)
 
+const pick_badge = (result: check_result): string => {
+  if (result.ok) return styleText('green', '✓')
+  if (result.non_blocking) return styleText('yellow', '!')
+  return styleText('red', '✗')
+}
+
 const print_task_line = (result: check_result): void => {
-  const badge = result.ok ? styleText('green', '✓') : styleText('red', '✗')
+  const badge = pick_badge(result)
   const name = pad_right(result.name, MAX_TASK_NAME_WIDTH)
   const duration = styleText('gray', format_duration(result.duration_ms))
   const diag_count = result.diagnostics.length
   const detail = diag_count > 0 ? styleText('gray', `  ${diag_count} diagnostic${diag_count === 1 ? '' : 's'}`) : ''
-  process.stdout.write(`  ${badge} ${name}  ${duration}${detail}\n`)
+  const tag = !result.ok && result.non_blocking ? styleText('gray', '  (non-blocking)') : ''
+  process.stdout.write(`  ${badge} ${name}  ${duration}${detail}${tag}\n`)
 }
 
 const print_failure_detail = (result: check_result): void => {
@@ -192,8 +227,10 @@ const main_pretty = async (mode: check_mode): Promise<number> => {
 
   for (const result of results) print_task_line(result)
 
-  const failures = results.filter((r) => !r.ok)
+  const failures = results.filter((r) => !r.ok && !r.non_blocking)
+  const soft_failures = results.filter((r) => !r.ok && r.non_blocking)
   for (const failure of failures) print_failure_detail(failure)
+  for (const soft of soft_failures) print_failure_detail(soft)
 
   const verbose_successes = results.filter(
     (r) => r.ok && r.output && !TASKS.find((t) => t.name === r.name)?.quiet_on_success,
@@ -224,7 +261,7 @@ const main_json = async (mode: check_mode): Promise<number> => {
     }
   }
 
-  const any_failure = results.some((r) => !r.ok)
+  const any_failure = results.some((r) => !r.ok && !r.non_blocking)
   return any_failure ? 1 : 0
 }
 
