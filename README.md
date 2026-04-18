@@ -1,4 +1,4 @@
-# trailhead
+# Trailhead
 
 An opinionated, minimal pnpm workspace scaffold for TypeScript/Node projects that will be built primarily by LLMs.
 
