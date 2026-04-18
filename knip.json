@@ -38,7 +38,8 @@
   "ignore": [
     "**/dist/**",
     "**/*.d.ts",
-    "templates/**"
+    "templates/**",
+    "tools/visual/presets/**"
   ],
   "rules": {
     "files": "error",

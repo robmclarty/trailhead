@@ -31,3 +31,4 @@ pnpm-debug.log*
 # claude-specific local settings
 .claude/settings.local.json
 .ridgeline/
+.fallow/
