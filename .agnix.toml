@@ -9,10 +9,13 @@ CC-META-001 = "off"
 # Scan these paths; everything else is ignored.
 include = [
   "CLAUDE.md",
+  "AGENTS.md",
   ".claude/**/*.md",
   ".claude/**/*.json",
   "apps/*/CLAUDE.md",
   "packages/*/CLAUDE.md",
+  "apps/*/AGENTS.md",
+  "packages/*/AGENTS.md",
 ]
 
 exclude = [

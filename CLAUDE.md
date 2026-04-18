@@ -81,6 +81,8 @@ Don't hand-copy from existing packages. The scaffolder keeps the structure unifo
 - `docs/conventions.md` — full convention list with examples
 - `docs/decisions/` — ADRs (append-only, numbered)
 - `docs/lessons.md` — friction log (append-only)
+- `docs/research/2026-04-17-agentic-coding-landscape.md` — the 2026 landscape that motivated Plan A
 - `tools/check/README.md` — how the check pipeline works and how to extend it
 - `.markdownlint-cli2.jsonc` — shared Markdown lint config (part of `pnpm check`)
-- `pnpm lint:claude` — validates `CLAUDE.md` and `.claude/` project files (not in `pnpm check`; run on demand)
+- `AGENTS.md` — portability pointer for tools that read `AGENTS.md` instead of `CLAUDE.md`
+- `pnpm lint:claude` — validates `CLAUDE.md`, `AGENTS.md`, and `.claude/` project files (not in `pnpm check`; run on demand)
