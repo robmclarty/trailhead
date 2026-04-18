@@ -56,6 +56,7 @@ One command (`pnpm check`) runs every static analysis the repo has opinions abou
 - **Quiet on success, verbose on failure.** An LLM reading output shouldn't have to filter signal from noise.
 - **Fast mode is the default.** `pnpm check` targets < 10s so it runs after every edit. `pnpm check:full` exists for pre-commit.
 - **No single-tool shortcuts.** Don't invoke `vitest` directly as the primary feedback loop — that hides typecheck and lint failures. Always go through `pnpm check`.
+- **Normalized diagnostics.** Each analyzer's output is reshaped into a single rule / violation / fix / docs record before it reaches stdout. Readers (LLMs and humans) see one format, not eight. `pnpm check:json` emits the same records as NDJSON for harnesses. Contract in ADR 0002.
 
 Details in `tools/check/README.md`.
 

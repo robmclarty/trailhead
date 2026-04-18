@@ -12,6 +12,7 @@
     "check": "node --experimental-strip-types tools/check/check.ts",
     "check:fast": "node --experimental-strip-types tools/check/check.ts --fast",
     "check:full": "node --experimental-strip-types tools/check/check.ts --full",
+    "check:json": "node --experimental-strip-types tools/check/check.ts --json",
     "typecheck": "tsc --build",
     "lint": "oxlint",
     "lint:ast": "ast-grep scan",

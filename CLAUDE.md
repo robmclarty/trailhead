@@ -18,6 +18,7 @@ Variants:
 
 - `pnpm check:fast` — typecheck + oxlint + ast-grep + vitest related-to-changed. Use during tight inner loops.
 - `pnpm check:full` — adds `knip --strict` and `fallow` full scan. Use before committing.
+- `pnpm check:json` — same analyzers, NDJSON diagnostics on stdout. For external harnesses; schema in ADR 0002.
 - `pnpm coverage` — vitest with v8 coverage, writes `coverage/` per package.
 
 The check tool lives in `tools/check/`. If a run is slow or noisy, open that file; don't route around it.

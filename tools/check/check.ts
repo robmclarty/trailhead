@@ -1,6 +1,4 @@
 #!/usr/bin/env node
-// tools/check/check.ts
-//
 // The one command. Runs typecheck + linters + tests in parallel,
 // prints a compact summary, exits non-zero on any failure.
 //
@@ -8,12 +6,17 @@
 //   (default)  fast inner loop: tsc, oxlint, ast-grep, vitest --changed
 //   --fast     same as default (alias, for clarity in docs)
 //   --full     adds knip --strict, fallow full scan, vitest run (all tests)
+//   --json     emit one diagnostic per line as NDJSON; suppress pretty output
 //
-// Design notes in docs/architecture.md and tools/check/README.md.
+// Design notes in docs/architecture.md, tools/check/README.md, and ADR 0002.
 
 import { spawn } from 'node:child_process'
 import { performance } from 'node:perf_hooks'
 import { styleText } from 'node:util'
+
+import type { diagnostic } from './diagnostics.ts'
+import { format_diagnostic_json, format_diagnostic_pretty } from './diagnostics.ts'
+import { PARSERS } from './parsers.ts'
 
 type check_mode = 'fast' | 'full'
 
@@ -22,8 +25,6 @@ type check_task = {
   readonly cmd: string
   readonly args: readonly string[]
   readonly required_in: readonly check_mode[]
-  // When true, output is suppressed unless the task fails. Keeps the LLM's
-  // context window free of noise on happy paths.
   readonly quiet_on_success: boolean
 }
 
@@ -33,6 +34,7 @@ type check_result = {
   readonly duration_ms: number
   readonly output: string
   readonly exit_code: number
+  readonly diagnostics: readonly diagnostic[]
 }
 
 const TASKS: readonly check_task[] = [
@@ -46,21 +48,21 @@ const TASKS: readonly check_task[] = [
   {
     name: 'oxlint',
     cmd: 'pnpm',
-    args: ['-s', 'exec', 'oxlint', '--format', 'unix'],
+    args: ['-s', 'exec', 'oxlint', '--format', 'json'],
     required_in: ['fast', 'full'],
     quiet_on_success: true,
   },
   {
     name: 'ast-grep',
     cmd: 'pnpm',
-    args: ['-s', 'exec', 'ast-grep', 'scan', '--error', '--report-style', 'rich'],
+    args: ['-s', 'exec', 'ast-grep', 'scan', '--error', '--json=stream'],
     required_in: ['fast', 'full'],
     quiet_on_success: true,
   },
   {
     name: 'agnix',
     cmd: 'pnpm',
-    args: ['-s', 'exec', 'agnix', '.', '--format', 'text'],
+    args: ['-s', 'exec', 'agnix', '.', '--format', 'json'],
     required_in: ['fast', 'full'],
     quiet_on_success: true,
   },
@@ -88,18 +90,18 @@ const TASKS: readonly check_task[] = [
   {
     name: 'knip',
     cmd: 'pnpm',
-    args: ['-s', 'exec', 'knip', '--no-progress', '--reporter', 'compact'],
+    args: ['-s', 'exec', 'knip', '--no-progress', '--reporter', 'json'],
     required_in: ['full'],
     quiet_on_success: true,
   },
   {
     name: 'fallow',
     cmd: 'pnpm',
-    args: ['-s', 'exec', 'fallow', '--format', 'compact'],
+    args: ['-s', 'exec', 'fallow', '--quiet', '--format', 'json'],
     required_in: ['full'],
     quiet_on_success: true,
   },
-] as const
+]
 
 const MAX_TASK_NAME_WIDTH = TASKS.reduce((w, t) => Math.max(w, t.name.length), 0)
 
@@ -118,12 +120,20 @@ const run_task = (task: check_task): Promise<check_result> =>
       output += chunk.toString('utf8')
     })
     child.on('close', (code) => {
+      const trimmed = output.trim()
+      const parser = PARSERS[task.name]
+      const diagnostics = parser ? parser(trimmed) : []
+      // If the tool exited clean but the parser extracted error-severity
+      // diagnostics, treat the task as failing. Some tools (fallow in JSON mode)
+      // do not reflect issues in the exit code.
+      const has_error = diagnostics.some((d) => d.severity === 'error')
       resolve({
         name: task.name,
-        ok: code === 0,
+        ok: code === 0 && !has_error,
         duration_ms: performance.now() - started,
-        output: output.trim(),
+        output: trimmed,
         exit_code: code ?? -1,
+        diagnostics,
       })
     })
     child.on('error', (err) => {
@@ -133,6 +143,7 @@ const run_task = (task: check_task): Promise<check_result> =>
         duration_ms: performance.now() - started,
         output: `failed to spawn ${task.cmd}: ${err.message}`,
         exit_code: -1,
+        diagnostics: [],
       })
     })
   })
@@ -146,35 +157,37 @@ const pad_right = (s: string, width: number): string =>
   s.length >= width ? s : s + ' '.repeat(width - s.length)
 
 const print_task_line = (result: check_result): void => {
-  const badge = result.ok
-    ? styleText('green', '✓')
-    : styleText('red', '✗')
+  const badge = result.ok ? styleText('green', '✓') : styleText('red', '✗')
   const name = pad_right(result.name, MAX_TASK_NAME_WIDTH)
   const duration = styleText('gray', format_duration(result.duration_ms))
-  process.stdout.write(`  ${badge} ${name}  ${duration}\n`)
+  const diag_count = result.diagnostics.length
+  const detail = diag_count > 0 ? styleText('gray', `  ${diag_count} diagnostic${diag_count === 1 ? '' : 's'}`) : ''
+  process.stdout.write(`  ${badge} ${name}  ${duration}${detail}\n`)
 }
 
 const print_failure_detail = (result: check_result): void => {
-  if (!result.output) return
-  const header = styleText('red', `── ${result.name} ${'─'.repeat(60 - result.name.length)}`)
-  process.stdout.write(`\n${header}\n${result.output}\n`)
+  const header = styleText('red', `── ${result.name} ${'─'.repeat(Math.max(0, 60 - result.name.length))}`)
+  process.stdout.write(`\n${header}\n`)
+  if (result.diagnostics.length > 0) {
+    for (const d of result.diagnostics) {
+      process.stdout.write(`${format_diagnostic_pretty(d)}\n\n`)
+    }
+    return
+  }
+  if (result.output) process.stdout.write(`${result.output}\n`)
 }
 
-const parse_mode = (argv: readonly string[]): check_mode => {
-  if (argv.includes('--full')) return 'full'
-  return 'fast'
-}
+const parse_mode = (argv: readonly string[]): check_mode =>
+  argv.includes('--full') ? 'full' : 'fast'
 
-const main = async (): Promise<void> => {
-  const mode = parse_mode(process.argv.slice(2))
+const is_json_mode = (argv: readonly string[]): boolean =>
+  argv.includes('--json')
+
+const main_pretty = async (mode: check_mode): Promise<number> => {
   const to_run = TASKS.filter((t) => t.required_in.includes(mode))
-
   const started = performance.now()
-  process.stdout.write(`\n${styleText('bold', `check`)} ${styleText('gray', `(${mode})`)}\n\n`)
+  process.stdout.write(`\n${styleText('bold', 'check')} ${styleText('gray', `(${mode})`)}\n\n`)
 
-  // Run everything in parallel. The check pipeline is a fan-out over
-  // independent subprocesses; serializing it wastes the main reason we have
-  // a multicore machine.
   const results = await Promise.all(to_run.map(run_task))
 
   for (const result of results) print_task_line(result)
@@ -182,22 +195,45 @@ const main = async (): Promise<void> => {
   const failures = results.filter((r) => !r.ok)
   for (const failure of failures) print_failure_detail(failure)
 
-  // Surface non-fatal output for tasks that users expect to see output from
-  // (vitest summary, etc.) even on success.
   const verbose_successes = results.filter(
-    (r) => r.ok && r.output && !TASKS.find((t) => t.name === r.name)?.quiet_on_success
+    (r) => r.ok && r.output && !TASKS.find((t) => t.name === r.name)?.quiet_on_success,
   )
   for (const verbose of verbose_successes) {
-    process.stdout.write(`\n${styleText('gray', `── ${verbose.name} ─────────`)}\n${verbose.output}\n`)
+    process.stdout.write(
+      `\n${styleText('gray', `── ${verbose.name} ─────────`)}\n${verbose.output}\n`,
+    )
   }
 
   const total = performance.now() - started
-  const summary = failures.length === 0
-    ? styleText('green', `✓ all checks passed`)
-    : styleText('red', `✗ ${failures.length} of ${results.length} failed`)
+  const summary =
+    failures.length === 0
+      ? styleText('green', '✓ all checks passed')
+      : styleText('red', `✗ ${failures.length} of ${results.length} failed`)
   process.stdout.write(`\n${summary} ${styleText('gray', `in ${format_duration(total)}`)}\n\n`)
 
-  process.exit(failures.length === 0 ? 0 : 1)
+  return failures.length === 0 ? 0 : 1
+}
+
+const main_json = async (mode: check_mode): Promise<number> => {
+  const to_run = TASKS.filter((t) => t.required_in.includes(mode))
+  const results = await Promise.all(to_run.map(run_task))
+
+  for (const result of results) {
+    for (const d of result.diagnostics) {
+      process.stdout.write(`${format_diagnostic_json(d)}\n`)
+    }
+  }
+
+  const any_failure = results.some((r) => !r.ok)
+  return any_failure ? 1 : 0
+}
+
+const main = async (): Promise<void> => {
+  const argv = process.argv.slice(2)
+  const mode = parse_mode(argv)
+  const json = is_json_mode(argv)
+  const exit_code = json ? await main_json(mode) : await main_pretty(mode)
+  process.exit(exit_code)
 }
 
 void main()
