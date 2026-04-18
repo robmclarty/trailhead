@@ -32,3 +32,6 @@ pnpm-debug.log*
 .claude/settings.local.json
 .ridgeline/
 .fallow/
+
+# external harness task state (see docs/task-protocol.md)
+.trailhead/

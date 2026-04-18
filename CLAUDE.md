@@ -83,6 +83,7 @@ Don't hand-copy from existing packages. The scaffolder keeps the structure unifo
 - `docs/decisions/` — ADRs (append-only, numbered)
 - `docs/lessons.md` — friction log (append-only)
 - `docs/research/2026-04-17-agentic-coding-landscape.md` — the 2026 landscape that motivated Plan A
+- `docs/task-protocol.md` — the `.trailhead/task/<id>/` artifact contract external harnesses read/write
 - `tools/check/README.md` — how the check pipeline works and how to extend it
 - `.markdownlint-cli2.jsonc` — shared Markdown lint config (part of `pnpm check`)
 - `.mcp.json` — project-level MCP servers. Registers the `ast-grep` MCP used by `propose-ast-grep-rule`
