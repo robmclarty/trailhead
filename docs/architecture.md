@@ -93,7 +93,7 @@ Three escalating levels:
 
 Each level requires more justification than the last. Lessons cost seconds; rules cost minutes and commit to a long-term constraint; decisions require human review.
 
-The three `.claude/skills/` entries correspond to these three mechanisms. An LLM that hits friction should reach for the cheapest skill that fits.
+The `.claude/skills/` directory has one skill per mechanism — `post-friction-lesson`, `propose-ast-grep-rule`, and (for layout-level changes) the ADR workflow under `docs/decisions/`. `mine-ast-grep-rules` is a batch helper that promotes the lessons log into new rules when a pattern has hit the three-evidence threshold. An LLM that hits friction should reach for the cheapest skill that fits.
 
 ## What's deliberately missing
 
