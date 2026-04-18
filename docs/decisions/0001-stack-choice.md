@@ -26,7 +26,7 @@ This repo is a scaffold meant to be cloned and specialized. It needs a default s
 
 ## Rationale
 
-See `docs/research-and-design.md` for the long-form reasoning, including:
+See `docs/trailhead/research-and-design.md` for the long-form reasoning, including:
 
 - Why TypeScript beats Python and Go for this specific use case
 - Why pnpm workspaces beat NX, Turborepo, and Yarn for a solo developer

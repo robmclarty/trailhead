@@ -1,10 +1,15 @@
 # CLAUDE.md
 
-You are working in a **trailhead** repo: a pnpm workspace scaffold for TypeScript/Node projects built primarily by LLMs.
+You are working in a pnpm workspace scaffolded from **Trailhead** — a TypeScript/Node layout optimized for LLM-driven development. Everything below is deliberate. If something stops being true, update this file or `docs/architecture.md` in the same commit.
 
 ## What this repo is
 
-An empty container primed to grow. Everything below is deliberate. If something here stops being true, update this file or `docs/architecture.md` in the same commit.
+Check whether `docs/trailhead/` exists:
+
+- **Present** → this repo *is* the Trailhead scaffold itself. Scaffold identity, design rationale, and scaffold-specific lessons live under `docs/trailhead/`. Ongoing work here is developing the scaffold; layout and tooling decisions are load-bearing.
+- **Absent** → this repo is a project derived from Trailhead. Treat the scaffold infrastructure (`tools/`, linter configs, `docs/architecture.md`, `docs/conventions.md`, `docs/decisions/`) as inherited and stable; primary work is this project's own code under `apps/` and `packages/`.
+
+Either way, the rules below apply.
 
 ## The one command you need
 
@@ -82,7 +87,7 @@ Don't hand-copy from existing packages. The scaffolder keeps the structure unifo
 - `docs/conventions.md` — full convention list with examples
 - `docs/decisions/` — ADRs (append-only, numbered)
 - `docs/lessons.md` — friction log (append-only)
-- `docs/research/2026-04-17-agentic-coding-landscape.md` — the 2026 landscape that motivated Plan A
+- `docs/trailhead/` — scaffold identity, design history, and scaffold-specific lessons (only present in the scaffold repo itself; delete when deriving a new project)
 - `docs/task-protocol.md` — the `.trailhead/task/<id>/` artifact contract external harnesses read/write
 - `tools/check/README.md` — how the check pipeline works and how to extend it
 - `.markdownlint-cli2.jsonc` — shared Markdown lint config (part of `pnpm check`)
