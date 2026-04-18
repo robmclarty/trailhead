@@ -1,7 +1,7 @@
 id: no-class-declaration
 language: TypeScript
 severity: error
-message: "Use functions and modules, not classes. See docs/conventions.md."
+message: "Don't use `class`. Use a record + free fns: `type counter = { count: number }; const increment = (c: counter): counter => ({ count: c.count + 1 })`. See docs/conventions.md#functional-and-procedural-no-classes."
 note: |
   This project is functional and procedural. Group related behavior in a module
   (one file, exported functions and types) instead of a class.

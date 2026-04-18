@@ -1,7 +1,7 @@
 id: no-untyped-json-parse
 language: TypeScript
 severity: warning
-message: "Parse external JSON through a Zod schema, not raw JSON.parse."
+message: "Wrap JSON.parse in a Zod schema: `const user = USER_SCHEMA.parse(JSON.parse(raw))`. See docs/conventions.md#zod-at-the-boundary."
 note: |
   `JSON.parse(x)` returns `any`, which then leaks through the rest of the call
   site. Validate external data at the boundary:

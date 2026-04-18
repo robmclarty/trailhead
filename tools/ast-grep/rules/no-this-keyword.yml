@@ -1,7 +1,7 @@
 id: no-this-keyword
 language: TypeScript
 severity: error
-message: "Don't use `this`. Pass dependencies explicitly as function arguments."
+message: "Don't use `this`. Pass state explicitly: `const increment = (c: counter): counter => ({ count: c.count + 1 })`. See docs/conventions.md#functional-and-procedural-no-classes."
 note: |
   Together with no-class-declaration, this enforces the functional style.
   If you're writing `this.foo`, you want a closure or a record passed in.

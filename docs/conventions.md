@@ -200,3 +200,21 @@ The repo has no opinion on commit message format. Don't add a conventional-commi
 ### The check pipeline must pass
 
 `pnpm check:full` should pass before every commit. The repo does not enforce this via git hooks out of the box — add Lefthook or Husky per-project if you want a hard gate. An LLM working in this repo should always run the check before declaring a task done.
+
+## ast-grep rule message format
+
+Every rule under `tools/ast-grep/rules/` carries a `message:` that is self-contained on a single line and answers three questions in this order:
+
+1. **What not to do** — a short imperative ("Don't use `class`.", "Wrap JSON.parse in a Zod schema:").
+2. **What to do instead** — a literal, runnable one-liner exemplar in backticks. Not a description of the fix; the fix itself.
+3. **Where to read more** — `See docs/conventions.md#<anchor>.`
+
+```yaml
+message: "Don't use `this`. Pass state explicitly: `const increment = (c: counter): counter => ({ count: c.count + 1 })`. See docs/conventions.md#functional-and-procedural-no-classes."
+```
+
+Why the exemplar matters: the message becomes the `violation` field in the normalized diagnostic stream (ADR 0002). An LLM reading `pnpm check` output or the NDJSON stream sees the fix shape without having to follow the link. The docs link is there for humans and deeper context; the exemplar is the fast path.
+
+The `fix` and `docs` fields in `tools/check/fixes.ts` are a second copy of this information keyed by rule id, consumed by the check renderer when the analyzer output lacks structured fix info. Keep the two sources consistent — if you edit a rule message, edit the fixes entry too.
+
+Longer rationale belongs in the rule's `note:` block, which consumers show on request (ast-grep's own output) but we don't surface in the terminal stream.

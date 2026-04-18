@@ -1,7 +1,7 @@
 id: no-console-in-packages
 language: TypeScript
 severity: error
-message: "Packages must not call console directly. Accept a logger argument or return data."
+message: "Packages must not log. Accept a logger or return diagnostics as data: `(opts: { log: (m: string) => void }) => opts.log('...')`. See docs/conventions.md#no-console-in-packages."
 note: |
   Libraries in packages/* are meant to be pure-ish and composable. A library
   that writes to stdout is a library that can't be embedded in a test harness

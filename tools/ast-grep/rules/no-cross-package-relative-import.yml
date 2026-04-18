@@ -1,7 +1,7 @@
 id: no-cross-package-relative-import
 language: TypeScript
 severity: error
-message: "Import other workspace packages via @app/* or @repo/*, not relative paths."
+message: "Import workspace siblings by scoped name: `import { fn } from '@app/other-lib'` — not `../../other-lib/src/fn`. See docs/conventions.md#one-public-entry-per-package."
 note: |
   `../../../../other-package/src/foo` breaks the encapsulation that makes this
   monorepo navigable. Each package has a single public entry (src/index.ts);
