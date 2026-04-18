@@ -85,6 +85,8 @@ importers:
 
   tools/scaffold: {}
 
+  tools/visual: {}
+
 packages:
 
   '@ast-grep/cli-darwin-arm64@0.42.1':

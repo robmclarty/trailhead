@@ -32,7 +32,7 @@ packages/config/  shared tsconfig, vitest presets
 tools/         dev-time only          (check runner, scaffolders, ast-grep rules)
 tools/ast-grep/rules  project-specific lints (grows over time; see below)
 docs/          architecture, conventions, decisions, lessons
-.claude/skills Claude Code skills     (add-package, propose-ast-grep-rule, mine-ast-grep-rules, post-friction-lesson)
+.claude/skills Claude Code skills     (add-package, propose-ast-grep-rule, mine-ast-grep-rules, post-friction-lesson, add-visual-linting, add-browser-mcp)
 templates/     scaffolds for new packages/apps
 ```
 
